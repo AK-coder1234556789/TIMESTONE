@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JEE CLUB — CBT Test</title>
+<style>
+:root{
+  --bg:#eef2f8; --panel:#fff; --panel2:#f7f9fc; --text:#182033; --muted:#6f7a8f;
+  --line:#dfe5ef; --primary:#4967f5; --primary2:#3048c8; --dark:#111827;
+  --green:#159267; --red:#d64055; --purple:#7b55c8; --amber:#d98a1d;
+  --shadow:0 18px 60px rgba(25,39,72,.11); --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+button,input{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.top{
+  position:sticky;top:0;z-index:50;height:70px;padding:0 20px;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(15px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px
+}
+.logo{display:flex;align-items:center;gap:11px;min-width:250px}
+.logo-mark{width:41px;height:41px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:950;
+  background:linear-gradient(145deg,#607cff,#2f47c7);box-shadow:0 9px 24px rgba(73,103,245,.25)}
+.logo-main{font-weight:950;font-size:15px;letter-spacing:.2px}.logo-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.top-title{flex:1;text-align:center;font-weight:850;font-size:13px}
+.top-right{min-width:250px;display:flex;justify-content:flex-end;align-items:center;gap:9px}
+.badge{font-size:11px;font-weight:850;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted)}
+.clock{background:#121a2b;color:#fff;border-radius:12px;padding:10px 14px;font-weight:950;letter-spacing:.7px}
+.clock.warn{background:#8c5d12}.clock.danger{background:#aa2639;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(214,64,85,.12)}}
+
+.screen{min-height:calc(100vh - 70px)}
+.center{display:grid;place-items:center;padding:30px 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.welcome{width:min(960px,100%);overflow:hidden}
+.hero{padding:44px 46px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 28%),linear-gradient(135deg,#162241,#4967f5 65%,#667dff)}
+.hero h1{margin:0 0 8px;font-size:38px;letter-spacing:-1.2px}.hero p{margin:0;max-width:760px;line-height:1.6;opacity:.84;font-size:14px}
+.hero-version{margin-top:14px;font-size:11px;opacity:.6;letter-spacing:.3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:24px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}.stat b{font-size:19px}.stat span{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.welcome-actions{display:flex;justify-content:flex-end;gap:9px;padding:0 24px 24px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 13px;font-size:12px;font-weight:850;color:var(--text);transition:.16s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(25,39,72,.09)}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary2)}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}.btn.ghost{background:transparent}.btn.danger{background:#fff1f3;color:var(--red);border-color:#f2cbd1}
+.btn.small{padding:7px 9px;font-size:11px}
+.loader{margin-top:18px;padding:14px;border:1px dashed #b8c3d6;border-radius:13px;background:rgba(255,255,255,.06);font-size:11px}
+.file-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.file-row input{display:none}
+.file-label{display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #b9c5d9;border-radius:11px;background:#fff;color:#27334a;font-weight:800;font-size:11px;cursor:pointer}
+
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:calc(100vh - 70px)}
+.main{min-width:0}
+.sections{display:flex;overflow:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:70px;z-index:20}
+.section{padding:14px 20px;border:0;border-right:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:900;position:relative}
+.section.active{color:var(--primary);background:#eff2ff}.section.active:after{content:"";height:3px;position:absolute;left:0;right:0;bottom:0;background:var(--primary)}
+.question-area{padding:22px;max-width:1100px;margin:0 auto}
+.qbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.qnum{font-weight:950;font-size:16px}.qmeta{font-size:10px;color:var(--muted);margin-top:4px}.qbar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.question-card{overflow:hidden}
+.question-top{padding:20px 22px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfcff)}
+.source-prompt{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px}.source-prompt b{color:var(--text)}
+.question-image-wrap{background:#f8fafc;border:1px solid #edf0f6;border-radius:14px;overflow:auto;padding:12px}
+.question-image{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:5px;transform-origin:top center;transition:transform .18s}
+.zoom-row{display:flex;justify-content:flex-end;gap:7px;margin-top:9px}.zoom-val{font-size:10px;color:var(--muted);align-self:center}
+.answer-section{padding:20px 22px}
+.answer-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.answer-title span{font-size:10px;color:var(--muted)}
+.answer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.answer-btn{min-height:55px;border:1px solid var(--line);background:#fff;border-radius:13px;font-weight:950;color:#5e6a7e;position:relative}
+.answer-btn:hover{border-color:#9cadde;background:#fbfcff}.answer-btn.selected{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 7px 20px rgba(73,103,245,.2)}
+.answer-btn.selected:after{content:"✓";position:absolute;right:9px;top:7px;font-size:11px}
+.numeric-wrap{display:flex;gap:10px;align-items:center}.numeric-input{flex:1;max-width:360px;padding:14px;border:1px solid var(--line);border-radius:12px;outline:none;background:#fff}
+.numeric-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(73,103,245,.10)}
+.question-footer{padding:14px 18px;border-top:1px solid var(--line);background:#fbfcfe;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.footer-left,.footer-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.save-note{font-size:10px;color:var(--muted)}
+
+.sidebar{background:#fff;border-left:1px solid var(--line);padding:15px;position:sticky;top:70px;height:calc(100vh - 70px);overflow:auto}
+.candidate{display:flex;align-items:center;gap:10px;padding:11px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);margin-bottom:14px}
+.avatar{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#edf1ff;color:var(--primary);font-weight:950}
+.c-name{font-size:12px;font-weight:900}.c-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.side-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px}.side-title{font-size:13px;font-weight:950}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}.leg{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
+.dot{width:18px;height:18px;border-radius:6px;border:1px solid var(--line);background:#fff}.dot.a{background:var(--green);border-color:var(--green)}.dot.na{background:var(--red);border-color:var(--red)}.dot.r{background:var(--purple);border-color:var(--purple)}
+.progress{padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:13px;margin-bottom:14px}
+.prog-row{display:flex;justify-content:space-between;font-size:10px;font-weight:900}.bar{height:7px;background:#e6ebf3;border-radius:999px;margin-top:8px;overflow:hidden}.fill{height:100%;background:var(--primary);width:0;transition:.25s}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.pbtn{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font-size:10px;font-weight:950;position:relative}.pbtn.current{box-shadow:0 0 0 2px var(--primary);color:var(--primary)}.pbtn.ans{background:var(--green);border-color:var(--green);color:#fff}.pbtn.na{background:var(--red);border-color:var(--red);color:#fff}.pbtn.rev{background:var(--purple);border-color:var(--purple);color:#fff}.pbtn.revans{background:linear-gradient(135deg,var(--green) 50%,var(--purple) 50%);border-color:var(--purple);color:#fff}
+.submit-side{width:100%;margin-top:14px}
+
+.overlay{position:fixed;inset:0;background:rgba(12,18,33,.58);z-index:100;display:grid;place-items:center;padding:18px}
+.modal{width:min(660px,100%);background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.25);padding:24px}.modal h2{margin:0 0 8px;font-size:21px}.modal p{margin:0;color:var(--muted);line-height:1.55;font-size:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.calc{width:min(360px,100%)}.calc-screen{padding:15px;border:1px solid var(--line);border-radius:12px;background:#f8faff;text-align:right;font-size:26px;font-weight:950;overflow:auto;margin:12px 0}.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ckey{padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:900}.ckey.op{color:var(--primary);background:#eff2ff}.ckey.eq{color:#fff;background:var(--primary);border-color:var(--primary)}
+
+.result-wrap{padding:26px 18px;display:grid;place-items:center}.result-card{width:min(1040px,100%);padding:26px}.result-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:20px}.result-eyebrow{font-size:10px;font-weight:950;color:var(--muted);letter-spacing:.6px}.result-head h1{margin:5px 0;font-size:25px}.result-meta{font-size:11px;color:var(--muted)}.score{font-size:43px;font-weight:1000;color:var(--primary);text-align:right}.score-sub{font-size:10px;color:var(--muted);text-align:right}
+.result-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.rstat{padding:13px;border:1px solid var(--line);background:var(--panel2);border-radius:12px}.rstat b{font-size:19px}.rstat span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.analysis-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.panel h3{margin:0 0 10px;font-size:13px}.section-analysis{display:grid;gap:8px}.srow{display:grid;grid-template-columns:1.25fr .7fr .7fr .8fr .65fr;gap:7px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:10px;align-items:center}.srow strong{font-size:11px}.pill-good{color:var(--green);font-weight:900}.pill-bad{color:var(--red);font-weight:900}
+.insight{display:flex;gap:9px;padding:10px;border-radius:10px;background:#f7f9fd;border:1px solid var(--line);margin-bottom:8px}.insight-icon{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#edf1ff;color:var(--primary);font-weight:950;flex:none}.insight b{font-size:11px}.insight p{margin:2px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.time-table{margin-top:11px;display:grid;grid-template-columns:1fr 100px 85px;gap:6px;font-size:10px}.time-table div{padding:7px;border-bottom:1px solid #edf0f5}.time-table .th{font-weight:950;color:var(--muted)}
+.report-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+
+@media(max-width:980px){.exam{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.top-title{order:3;flex-basis:100%}.top{height:auto;min-height:70px;flex-wrap:wrap;padding:10px 14px}.logo,.top-right{min-width:auto}.top-right{margin-left:auto}.top-title{text-align:left}}
+@media(max-width:650px){
+ .stats,.result-stats{grid-template-columns:repeat(2,1fr)}.hero{padding:30px 24px}.hero h1{font-size:30px}.answer-grid{grid-template-columns:1fr 1fr}.question-area{padding:12px}.question-top,.answer-section{padding:15px}.question-footer{flex-direction:column;align-items:stretch}.footer-left,.footer-right{justify-content:space-between}.result-head{flex-direction:column}.score,.score-sub{text-align:left}.analysis-grid{grid-template-columns:1fr}.srow{grid-template-columns:1.2fr .7fr .7fr .8fr .65fr;font-size:9px}}
+@media print{.top,.sidebar,.sections,.report-actions,.btn{display:none!important}.result-card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">
+    <div class="logo-mark">JC</div>
+    <div><div class="logo-main">JEE CLUB</div><div class="logo-sub">( version: pata nhi )</div></div>
+  </div>
+  <div class="top-title" id="topTitle">CBT Practice Test</div>
+  <div class="top-right">
+    <div class="badge" id="modeBadge">Practice Mode</div>
+    <div class="clock" id="clockBox">⏱ <span id="clock">03:00:00</span></div>
+  </div>
+</header>
+
+<main>
+<section id="home" class="screen center">
+  <div class="card welcome">
+    <div class="hero">
+      <h1>JEE CLUB — Computer Based Test</h1>
+      <p>Question-paper experience for serious practice: timed navigation, question palette, review flags, automatic saving, on-screen calculator, and a detailed performance report after submission.</p>
+      <div class="hero-version">( version: pata nhi )</div>
+      <div class="loader" id="loadStatus">Looking for <b>questions.json</b>…</div>
+      <div class="file-row" id="fileRow">
+        <label class="file-label" for="jsonFile">＋ Load questions.json</label>
+        <input id="jsonFile" type="file" accept=".json,application/json">
+        <button class="btn small hidden" id="resumeHome">Resume Saved Attempt</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="homeCount">—</b><span>Questions</span></div>
+      <div class="stat"><b id="homeDuration">180 min</b><span>Test Duration</span></div>
+      <div class="stat"><b>4 / −1</b><span>MCQ Marking*</span></div>
+      <div class="stat"><b>4 / 0</b><span>Numerical*</span></div>
+    </div>
+    <div style="padding:0 24px 8px;font-size:10px;color:var(--muted)">*Marking is configurable in the HTML and is used for the analysis report.</div>
+    <div class="welcome-actions">
+      <button class="btn" id="demoBtn">Use Current Loaded Paper</button>
+      <button class="btn primary" id="startHome">Start Test →</button>
+    </div>
+  </div>
+</section>
+
+<section id="exam" class="screen hidden">
+  <div class="exam">
+    <div class="main">
+      <nav class="sections" id="sections"></nav>
+      <div class="question-area">
+        <div class="qbar">
+          <div><div class="qnum" id="qNum">Question 1</div><div class="qmeta" id="qMeta">Physics • Single Correct</div></div>
+          <div class="qbar-actions">
+            <button class="btn small" id="zoomOut">− Zoom</button>
+            <button class="btn small" id="zoomIn">＋ Zoom</button>
+            <button class="btn small" id="reviewBtn">☆ Mark for Review</button>
+            <button class="btn small" id="calcBtn">⌗ Calculator</button>
+          </div>
+        </div>
+
+        <div class="card question-card">
+          <div class="question-top">
+            <div class="source-prompt" id="prompt"></div>
+            <div class="question-image-wrap"><img id="qImage" class="question-image" alt="Question"></div>
+            <div class="zoom-row"><span class="zoom-val" id="zoomLabel">100%</span></div>
+          </div>
+          <div class="answer-section">
+            <div class="answer-title"><b id="answerTitle">Select your answer</b><span id="answerHint">Use A / B / C / D</span></div>
+            <div id="answers"></div>
+          </div>
+          <div class="question-footer">
+            <div class="footer-left">
+              <button class="btn ghost" id="clearBtn">Clear Response</button>
+              <span class="save-note" id="saveNote">Auto-saved locally</span>
+            </div>
+            <div class="footer-right">
+              <button class="btn" id="prevBtn">← Previous</button>
+              <button class="btn green" id="nextBtn">Save &amp; Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="candidate"><div class="avatar">JC</div><div><div class="c-name">JEE CLUB Candidate</div><div class="c-sub">Computer-based practice attempt</div></div></div>
+      <div class="side-head"><div class="side-title">Question Palette</div><button class="btn small" id="legendBtn">Legend</button></div>
+      <div class="legend" id="legend">
+        <div class="leg"><span class="dot a"></span>Answered</div><div class="leg"><span class="dot na"></span>Visited, not answered</div>
+        <div class="leg"><span class="dot r"></span>Review</div><div class="leg"><span class="dot"></span>Not visited</div>
+      </div>
+      <div class="progress"><div class="prog-row"><span>Attempt Progress</span><span id="progress">0%</span></div><div class="bar"><div id="fill" class="fill"></div></div></div>
+      <div id="palette" class="palette"></div>
+      <button class="btn primary submit-side" id="submitBtn">Submit Test</button>
+      <div style="margin-top:13px;font-size:10px;color:var(--muted);line-height:1.55">Keys: <b>←/→</b> navigate · <b>1–4</b> answer · <b>M</b> review · <b>C</b> calculator</div>
+    </aside>
+  </div>
+</section>
+
+<section id="results" class="screen result-wrap hidden">
+  <div class="card result-card" id="resultCard">
+    <div class="result-head">
+      <div><div class="result-eyebrow">JEE CLUB • TEST ANALYSIS</div><h1 id="resultTitle">Mock Test Result</h1><div class="result-meta" id="resultMeta"></div></div>
+      <div><div class="score" id="score">0</div><div class="score-sub">Estimated score</div></div>
+    </div>
+    <div class="result-stats">
+      <div class="rstat"><b id="rCorrect">0</b><span>Correct</span></div><div class="rstat"><b id="rWrong">0</b><span>Wrong</span></div>
+      <div class="rstat"><b id="rSkipped">0</b><span>Skipped</span></div><div class="rstat"><b id="rAccuracy">0%</b><span>Accuracy</span></div>
+      <div class="rstat"><b id="rAttempt">0%</b><span>Attempt rate</span></div><div class="rstat"><b id="rScorePct">0%</b><span>Score efficiency</span></div>
+      <div class="rstat"><b id="rNeg">0</b><span>Negative marks</span></div><div class="rstat"><b id="rTime">0m</b><span>Time used</span></div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="panel">
+        <h3>Section-wise performance</h3>
+        <div class="section-analysis" id="sectionAnalysis"></div>
+        <div style="margin-top:14px;font-size:10px;color:var(--muted)">Score is calculated using the configured marking scheme. The report does not reveal the answer key or solutions.</div>
+      </div>
+      <div class="panel">
+        <h3>Parameter analysis</h3>
+        <div id="insights"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3>Time behaviour — attempted questions</h3>
+      <div class="time-table" id="timeTable"></div>
+    </div>
+
+    <div class="report-actions">
+      <button class="btn" id="printBtn">Print / Save PDF</button>
+      <button class="btn primary" id="restartBtn">Start New Attempt</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="overlay hidden" id="confirm">
+  <div class="modal"><h2>Submit Test?</h2><p id="confirmText"></p><div class="modal-actions"><button class="btn" id="cancelSubmit">Continue Test</button><button class="btn primary" id="confirmSubmit">Submit Now</button></div></div>
+</div>
+
+<div class="overlay hidden" id="calculator">
+  <div class="modal calc">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">Calculator</h2><div style="font-size:10px;color:var(--muted);margin-top:3px">On-screen practice utility</div></div><button class="btn small" id="closeCalc">Close</button></div>
+    <div class="calc-screen" id="calcScreen">0</div><div class="calc-grid" id="calcGrid"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== CONFIG ==================== */
+const CONFIG = {
+  testName: "RT-1 MICRO_110524",
+  durationSeconds: 3*60*60,
+  mcqCorrect: 4,
+  mcqWrong: -1,
+  numericCorrect: 4,
+  numericWrong: 0,
+  numericTolerance: 0.011,
+  storageKey: "jee_club_cbt_rt1_v1",
+  autoSubmit: true
+};
+
+/* Correct responses are kept here for scoring only. Explanations/solutions are NOT used by the UI. */
+const ANSWER_KEY = {
+  "1":"B","2":"D","3":"A","4":"C","5":"A","6":"B","7":"C","8":"B","9":"A","10":"B",
+  "11":"A","12":"D","13":"A","14":"C","15":"D","16":"D","17":"C","18":"A","19":"B","20":"B",
+  "21":150,"22":3,"23":8.36,"24":10.03,"25":3,"26":0,"27":90,"28":2.8,"29":9,"30":4,
+  "31":"C","32":"A","33":"B","34":"B","35":"B","36":"A","37":"C","38":"C","39":"A","40":"A",
+  "41":"A","42":"C","43":"B","44":"C","45":"B","46":"D","47":"A","48":"A","49":"C","50":"D",
+  "51":8,"52":6,"53":5.72,"54":7,"55":9,"56":7,"57":9,"58":5,"59":50,"60":4,
+  "61":"A","62":"D","63":"C","64":"D","65":"B","66":"C","67":"C","68":"A","69":"B","70":"D",
+  "71":"A","72":"C","73":"B","74":"A","75":"C","76":"D","77":"D","78":"D","79":"D","80":"D",
+  "81":64,"82":16,"83":2,"84":7,"85":19,"86":5,"87":4,"88":1,"89":0,"90":1
+};
+
+/* ==================== STATE ==================== */
+let paper = null, qs = [], current = 0, answers = {}, review = {}, visited = {};
+let remaining = CONFIG.durationSeconds, timer = null, startedAt = null, qEnteredAt = null;
+let questionTime = {}, zoom = 1, submitted = false;
+
+/* ==================== HELPERS ==================== */
+const $ = id => document.getElementById(id);
+const sections = () => [...new Set(qs.map(q=>q.section))];
+const fmtTime = s => {
+  s=Math.max(0,Math.floor(s)); const h=String(Math.floor(s/3600)).padStart(2,"0");
+  const m=String(Math.floor((s%3600)/60)).padStart(2,"0"), z=String(s%60).padStart(2,"0"); return `${h}:${m}:${z}`;
+};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const safeJSON=(v)=>{try{return JSON.parse(v)}catch{return null}};
+function currentQ(){return qs[current]}
+function isAnswered(q){
+  if(q.type==="numeric") return answers[q.id]!==undefined && String(answers[q.id]).trim()!=="";
+  return answers[q.id]!==undefined && answers[q.id]!==null && answers[q.id]!=="";
+}
+function qStatus(q){
+  const a=isAnswered(q), r=!!review[q.id], v=!!visited[q.id];
+  return a&&r?"revans":r?"rev":a?"ans":v?"na":"";
+}
+
+/* ==================== LOAD PAPER ==================== */
+async function tryAutoLoad(){
+  try{
+    const res=await fetch("questions.json",{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    loadPaper(data);
+    $("loadStatus").innerHTML="<b>questions.json</b> loaded successfully. Ready.";
+  }catch(e){
+    $("loadStatus").innerHTML="<b>questions.json</b> was not auto-loaded. Select it below (works offline too).";
+  }
+}
+$("jsonFile").addEventListener("change",async e=>{
+  const f=e.target.files?.[0]; if(!f)return;
+  try{const data=JSON.parse(await f.text()); loadPaper(data); $("loadStatus").innerHTML="<b>"+f.name+"</b> loaded successfully."}
+  catch(err){$("loadStatus").textContent="Invalid JSON file. Please select the questions.json generated for this test."}
+});
+function loadPaper(data){
+  if(!data || !Array.isArray(data.questions) || !data.questions.length) throw new Error("No questions");
+  paper=data; qs=data.questions.map(q=>({...q,id:Number(q.id)}));
+  $("homeCount").textContent=qs.length;
+  $("topTitle").textContent=(data.test?.name||CONFIG.testName)+" • JEE CLUB CBT";
+  $("startHome").disabled=false; $("demoBtn").disabled=false;
+  $("resumeHome").classList.toggle("hidden",!localStorage.getItem(CONFIG.storageKey));
+}
+
+/* ==================== START / RESUME ==================== */
+function fresh(){
+  answers={}; review={}; visited={}; questionTime={}; current=0; remaining=CONFIG.durationSeconds; zoom=1; submitted=false;
+}
+function startNew(){ if(!qs.length)return; fresh(); startedAt=Date.now(); qEnteredAt=Date.now(); $("home").classList.add("hidden");$("results").classList.add("hidden");$("exam").classList.remove("hidden");$("modeBadge").textContent="Attempt in Progress"; renderAll(); saveState(); startTimer(); }
+function resume(){
+  const d=safeJSON(localStorage.getItem(CONFIG.storageKey)); if(!d||!d.questions){return startNew();}
+  if(!paper) { loadPaper({test:{name:CONFIG.testName},questions:d.questions}); }
+  qs=d.questions; current=d.current||0; answers=d.answers||{}; review=d.review||{}; visited=d.visited||{}; remaining=d.remaining??CONFIG.durationSeconds; questionTime=d.questionTime||{}; startedAt=d.startedAt||Date.now(); qEnteredAt=Date.now();
+  $("home").classList.add("hidden");$("results").classList.add("hidden");$("exam").classList.remove("hidden");$("modeBadge").textContent="Resumed Attempt"; renderAll(); startTimer();
+}
+function startTimer(){
+  clearInterval(timer); timer=setInterval(()=>{
+    if(submitted)return;
+    remaining--; addCurrentTime(1); updateClock();
+    if(remaining<=0){clearInterval(timer); if(CONFIG.autoSubmit) submitTest(true);}
+    else if(remaining%5===0) saveState();
+  },1000);
+}
+function updateClock(){
+  $("clock").textContent=fmtTime(remaining);
+  $("clockBox").classList.toggle("warn",remaining<=900&&remaining>300);
+  $("clockBox").classList.toggle("danger",remaining<=300);
+}
+function addCurrentTime(sec){
+  const q=currentQ(); if(!q)return; questionTime[q.id]=(questionTime[q.id]||0)+sec;
+}
+function saveState(){
+  if(submitted||!qs.length)return;
+  localStorage.setItem(CONFIG.storageKey,JSON.stringify({questions:qs,current,answers,review,visited,remaining,questionTime,startedAt}));
+  $("saveNote").textContent="Saved locally • "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+
+/* ==================== RENDER ==================== */
+function renderAll(){renderSections();renderQuestion();renderPalette();updateClock();updateProgress()}
+function renderSections(){
+  const el=$("sections");el.innerHTML="";
+  sections().forEach(s=>{const b=document.createElement("button");b.className="section";b.textContent=s;b.onclick=()=>{const i=qs.findIndex(q=>q.section===s);if(i>=0)go(i)};el.appendChild(b)});
+  updateSection()
+}
+function updateSection(){const s=currentQ()?.section;document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.textContent===s))}
+function renderQuestion(){
+  const q=currentQ(); if(!q)return;
+  visited[q.id]=true;
+  $("qNum").textContent=`Question ${current+1} of ${qs.length}`;
+  $("qMeta").textContent=`${q.section} • ${q.type==="numeric"?"Numerical Answer":"Single Correct"}`;
+  $("prompt").innerHTML=q.prompt && q.prompt!=="See question image." ? `<b>Source extract:</b> ${q.prompt}` : `<b>Question:</b> use the rendered question below.`;
+  $("qImage").src=q.image; $("qImage").alt=`JEE CLUB Question ${q.id}`;
+  zoom=1; applyZoom();
+  $("reviewBtn").textContent=review[q.id]?"★ Marked for Review":"☆ Mark for Review";
+  $("reviewBtn").classList.toggle("primary",!!review[q.id]);
+  const area=$("answers"); area.innerHTML="";
+  if(q.type==="numeric"){
+    $("answerTitle").textContent="Enter numerical answer";$("answerHint").textContent="Tolerance: ±0.011";
+    const wrap=document.createElement("div");wrap.className="numeric-wrap";
+    const inp=document.createElement("input");inp.className="numeric-input";inp.inputMode="decimal";inp.placeholder="Type your answer";
+    inp.value=answers[q.id]??"";inp.addEventListener("input",()=>{answers[q.id]=inp.value;saveState();renderPalette();updateProgress()});wrap.appendChild(inp);area.appendChild(wrap);
+  }else{
+    $("answerTitle").textContent="Select your answer";$("answerHint").textContent="A / B / C / D";
+    const grid=document.createElement("div");grid.className="answer-grid";
+    ["A","B","C","D"].forEach(letter=>{const b=document.createElement("button");b.className="answer-btn"+(answers[q.id]===letter?" selected":"");b.textContent=letter;b.onclick=()=>selectLetter(letter);grid.appendChild(b)});
+    area.appendChild(grid);
+  }
+  updateSection();renderPalette();updateProgress();
+}
+function applyZoom(){ $("qImage").style.transform=`scale(${zoom})`; $("zoomLabel").textContent=Math.round(zoom*100)+"%"; }
+function selectLetter(letter){const q=currentQ();answers[q.id]=letter;saveState();renderQuestion()}
+function clearResponse(){delete answers[currentQ().id];saveState();renderQuestion()}
+function toggleReview(){const id=currentQ().id;review[id]=!review[id];saveState();renderQuestion()}
+function renderPalette(){
+  const p=$("palette");p.innerHTML="";
+  qs.forEach((q,i)=>{const b=document.createElement("button");b.className="pbtn "+qStatus(q)+(i===current?" current":"");b.textContent=i+1;b.title=`${q.section} • Question ${i+1}`;b.onclick=()=>go(i);p.appendChild(b)})
+}
+function updateProgress(){const n=qs.filter(isAnswered).length;const x=pct(n,qs.length);$("progress").textContent=x+"%";$("fill").style.width=x+"%"}
+
+/* ==================== NAV ==================== */
+function addTimeBeforeNav(){if(qEnteredAt){const s=Math.floor((Date.now()-qEnteredAt)/1000); if(s>0){questionTime[currentQ().id]=(questionTime[currentQ().id]||0)+s}} qEnteredAt=Date.now()}
+function go(i){if(i<0||i>=qs.length)return;addTimeBeforeNav();current=i;renderQuestion();saveState();window.scrollTo({top:0,behavior:"smooth"})}
+function next(){go(Math.min(qs.length-1,current+1))}
+function prev(){go(Math.max(0,current-1))}
+$("prevBtn").onclick=prev;$("nextBtn").onclick=()=>{addTimeBeforeNav();saveState();if(current===qs.length-1) openConfirm();else next()}
+$("clearBtn").onclick=clearResponse;$("reviewBtn").onclick=toggleReview;
+$("zoomIn").onclick=()=>{zoom=Math.min(1.55,zoom+.1);applyZoom()};$("zoomOut").onclick=()=>{zoom=Math.max(.75,zoom-.1);applyZoom()};
+$("legendBtn").onclick=()=>$("legend").classList.toggle("hidden");
+
+/* ==================== SUBMIT / SCORE ==================== */
+function scoreOne(q){
+  const raw=answers[q.id]; if(!isAnswered(q))return {state:"skipped",marks:0};
+  const key=ANSWER_KEY[String(q.id)];
+  if(q.type==="numeric"){
+    const u=Number(String(raw).replace(/,/g,"").trim()); const k=Number(key);
+    if(Number.isFinite(u)&&Number.isFinite(k)&&Math.abs(u-k)<=CONFIG.numericTolerance)return {state:"correct",marks:CONFIG.numericCorrect};
+    return {state:"wrong",marks:CONFIG.numericWrong};
+  }
+  return raw===key?{state:"correct",marks:CONFIG.mcqCorrect}:{state:"wrong",marks:CONFIG.mcqWrong};
+}
+function openConfirm(){
+  const att=qs.filter(isAnswered).length, rev=Object.values(review).filter(Boolean).length;
+  $("confirmText").textContent=`Attempted: ${att}/${qs.length}. Skipped: ${qs.length-att}. Marked for review: ${rev}. Submitting ends the attempt and opens your parameter analysis report.`;
+  $("confirm").classList.remove("hidden");
+}
+function submitTest(auto=false){
+  addTimeBeforeNav(); submitted=true;clearInterval(timer);
+  const scored=qs.map(scoreOne), correct=scored.filter(x=>x.state==="correct").length, wrong=scored.filter(x=>x.state==="wrong").length, skipped=scored.filter(x=>x.state==="skipped").length;
+  const score=scored.reduce((a,x)=>a+x.marks,0), attempted=correct+wrong, accuracy=pct(correct,attempted), max=qs.length*CONFIG.mcqCorrect;
+  const secsUsed=CONFIG.durationSeconds-remaining;
+  renderResult({scored,correct,wrong,skipped,score,attempted,accuracy,max,secsUsed,auto});
+  localStorage.removeItem(CONFIG.storageKey);
+  $("confirm").classList.add("hidden");$("exam").classList.add("hidden");$("home").classList.add("hidden");$("results").classList.remove("hidden");$("modeBadge").textContent="Test Submitted";window.scrollTo({top:0})
+}
+function renderResult(r){
+  $("score").textContent=r.score;
+  $("resultTitle").textContent=paper?.test?.name||CONFIG.testName;
+  $("resultMeta").textContent=(r.auto?"Time expired • Auto-submitted":"Submitted")+" • "+new Date().toLocaleString();
+  $("rCorrect").textContent=r.correct;$("rWrong").textContent=r.wrong;$("rSkipped").textContent=r.skipped;
+  $("rAccuracy").textContent=r.accuracy+"%";$("rAttempt").textContent=pct(r.attempted,qs.length)+"%";
+  $("rScorePct").textContent=pct(Math.max(0,r.score),r.max)+"%";$("rNeg").textContent=String(r.wrong*CONFIG.mcqWrong);
+  $("rTime").textContent=fmtDuration(r.secsUsed);
+  renderSectionAnalysis();renderInsights(r);renderTimeTable();
+}
+function fmtDuration(s){const m=Math.floor(s/60), sec=s%60; return m+(sec?"m "+sec+"s":"m")}
+function renderSectionAnalysis(){
+  const box=$("sectionAnalysis");box.innerHTML="";
+  sections().forEach(sec=>{
+    const items=qs.map((q,i)=>({q,i})).filter(x=>x.q.section===sec); const scored=items.map(x=>scoreOne(x.q));
+    const c=scored.filter(x=>x.state==="correct").length,w=scored.filter(x=>x.state==="wrong").length,a=c+w,marks=scored.reduce((s,x)=>s+x.marks,0);
+    const t=items.reduce((s,x)=>s+(questionTime[x.q.id]||0),0);
+    const row=document.createElement("div");row.className="srow";
+    const acc=pct(c,a), mins=(t/60).toFixed(1);
+    row.innerHTML=`<strong>${sec}</strong><span>${marks} marks</span><span>${c}/${items.length} correct</span><span class="${acc>=70?"pill-good":"pill-bad"}">${acc}% acc.</span><span>${mins}m</span>`;
+    box.appendChild(row)
+  });
+}
+function renderInsights(r){
+  const box=$("insights");box.innerHTML="";
+  const avg=r.attempted?Math.round(r.secsUsed/r.attempted):0, wrongRate=r.attempted?pct(r.wrong,r.attempted):0, timeLeft=pct(remaining,CONFIG.durationSeconds);
+  const sectionsData=sections().map(sec=>{
+    const arr=qs.filter(q=>q.section===sec), sc=arr.map(scoreOne), c=sc.filter(x=>x.state==="correct").length,a=sc.filter(x=>x.state!=="skipped").length;
+    return {sec,acc:pct(c,a),a,c};
+  }).sort((a,b)=>a.acc-b.acc);
+  const insights=[];
+  if(r.accuracy>=85)insights.push(["✓","Accuracy is strong","Your attempted answers are highly reliable. Preserve this accuracy while looking for small speed gains."]);
+  else if(r.accuracy>=70)insights.push(["↗","Accuracy is healthy","Your accuracy is good; focus next on reducing avoidable negative marks and improving time distribution."]);
+  else insights.push(["!","Accuracy needs attention","A lower attempted-answer accuracy is costing marks. Prefer controlled attempts over low-confidence guessing."]);
+  if(pct(r.attempted,qs.length)<70)insights.push(["⏱","Attempt coverage is low","A large share of the paper was left unattempted. Build a time checkpoint strategy so you reach more questions."]);
+  else if(pct(r.attempted,qs.length)>=90)insights.push(["⚡","High attempt coverage","You reached most of the paper. Your next gain should come from answer quality and time saved on slow questions."]);
+  if(avg>150)insights.push(["⌛","Average time per attempted question is high","Your pace is above 2.5 minutes per attempted question. Identify slow questions and set section checkpoints."]);
+  else if(avg<75)insights.push(["⚡","Fast pace detected","You moved quickly. Protect accuracy by spending extra seconds on high-risk questions before committing."]);
+  if(wrongRate>=25)insights.push(["−1","Negative-marking exposure is high","Wrong answers are a significant share of attempts. A more selective attempt threshold could improve net score."]);
+  if(r.wrong===0)insights.push(["★","No negative marks lost","Excellent discipline on the attempted questions."]);
+  else insights.push(["−1","Negative marks lost",`${r.wrong} wrong response${r.wrong===1?"":"s"} cost ${Math.abs(r.wrong*CONFIG.mcqWrong)} mark${Math.abs(r.wrong*CONFIG.mcqWrong)===1?"":"s"} under the configured MCQ scheme.`]);
+  if(sectionsData.length){const weak=sectionsData[0],strong=sectionsData[sectionsData.length-1];if(weak.acc<strong.acc)insights.push(["§","Section gap detected",`${strong.sec} is your strongest attempted section (${strong.acc}% accuracy), while ${weak.sec} is currently the weakest (${weak.acc}%).`])}
+  insights.slice(0,6).forEach(([ic,title,text])=>{
+    const d=document.createElement("div");d.className="insight";d.innerHTML=`<div class="insight-icon">${ic}</div><div><b>${title}</b><p>${text}</p></div>`;box.appendChild(d)
+  });
+}
+function renderTimeTable(){
+  const el=$("timeTable");el.innerHTML=`<div class="th">Question</div><div class="th">Status</div><div class="th">Time</div>`;
+  const arr=qs.map((q,i)=>({q,i,t:questionTime[q.id]||0,status:isAnswered(q)?scoreOne(q).state:"skipped"})).filter(x=>x.status!=="skipped").sort((a,b)=>b.t-a.t).slice(0,10);
+  arr.forEach(x=>{const a=document.createElement("div");a.textContent=`Q${x.i+1} • ${x.q.section}`;const b=document.createElement("div");b.textContent=x.status; b.className=x.status==="correct"?"pill-good":"pill-bad";const c=document.createElement("div");c.textContent=fmtDuration(x.t);el.append(a,b,c)})
+}
+
+/* ==================== CALCULATOR ==================== */
+let calc="0";const keys=[["C","c"],["⌫","b"],["(","op"],[")","op"],["7","n"],["8","n"],["9","n"],["÷","op"],["4","n"],["5","n"],["6","n"],["×","op"],["1","n"],["2","n"],["3","n"],["−","op"],["0","n"],[".","n"],["=","eq"],["+","op"]];
+function renderCalc(){const g=$("calcGrid");g.innerHTML="";keys.forEach(([t,c])=>{const b=document.createElement("button");b.className="ckey "+c;b.textContent=t;b.onclick=()=>calcPress(t);g.appendChild(b)});$("calcScreen").textContent=calc}
+function calcPress(k){if(k==="C")calc="0";else if(k==="⌫")calc=calc.length>1?calc.slice(0,-1):"0";else if(k==="="){try{const e=calc.replaceAll("×","*").replaceAll("÷","/").replaceAll("−","-");if(!/^[0-9+\-*/().\s]+$/.test(e))throw 0;const v=Function("return ("+e+")")();calc=Number.isFinite(v)?String(v):"Error"}catch{calc="Error"}}else{if(calc==="0"||calc==="Error")calc="";calc+=k}renderCalc()}
+$("calcBtn").onclick=()=>{$("calculator").classList.remove("hidden");renderCalc()};$("closeCalc").onclick=()=>$("calculator").classList.add("hidden");
+
+/* ==================== HOME / EVENTS ==================== */
+$("startHome").onclick=startNew;$("demoBtn").onclick=startNew;$("resumeHome").onclick=resume;
+$("submitBtn").onclick=openConfirm;$("cancelSubmit").onclick=()=>$("confirm").classList.add("hidden");$("confirmSubmit").onclick=()=>submitTest(false);
+$("printBtn").onclick=()=>window.print();
+$("restartBtn").onclick=()=>{clearInterval(timer);fresh();$("results").classList.add("hidden");$("home").classList.remove("hidden");$("modeBadge").textContent="Practice Mode";$("resumeHome").classList.toggle("hidden",!localStorage.getItem(CONFIG.storageKey));$("topTitle").textContent=(paper?.test?.name||CONFIG.testName)+" • JEE CLUB CBT"};
+document.addEventListener("keydown",e=>{
+  if($("exam").classList.contains("hidden"))return;
+  if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;
+  if(e.key==="ArrowRight")next(); else if(e.key==="ArrowLeft")prev(); else if(e.key.toLowerCase()==="m")toggleReview(); else if(e.key.toLowerCase()==="c"){$("calculator").classList.remove("hidden");renderCalc()}
+  else if(["1","2","3","4"].includes(e.key)&&currentQ().type!=="numeric")selectLetter(["A","B","C","D"][Number(e.key)-1]);
+});
+window.addEventListener("beforeunload",saveState);
+
+/* ==================== BOOT ==================== */
+$("startHome").disabled=true;$("demoBtn").disabled=true; updateClock(); tryAutoLoad();
+</script>
+</body>
+</html>
